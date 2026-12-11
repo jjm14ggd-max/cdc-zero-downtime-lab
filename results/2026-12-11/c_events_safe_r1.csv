@@ -1,0 +1,9 @@
+t_ms,step,detail
+5838.0,rebuild,subscriber re-synced in 5.8s
+9878.6,freeze,"read_only effect 38.7 ms, rejected=True"
+10481.9,drain,"603.3 ms, behind=0"
+10501.5,pub_rows_at_promote,200619
+10534.5,sequences,"32.9 ms {'customers': 5016, 'orders': 200619, 'order_events': 200001, 'sessions': 1, 'outbox': 619, 'hb': 1}"
+10573.4,promote,38.9 ms
+10603.7,repoint,first write after 25.1 ms
+13855.1,verify,"{""old_count"": 200619, ""new_count"": 201147, ""pub_count_before_promote"": 200619, ""post_cutover_writes"": 528, ""expected_new_count"": 201147, ""count_matches"": true, ""old_md5"": ""fc6c4b12760aac0753a0cf35fb1e4bd6"", ""new_md5"": ""8f4e923b79df68e46a01a278013355dd"", ""app_keys_before_freeze"": 614, ""lost_keys"": 0, ""duplicate_keys"": 0, ""sequence_test_insert"": 201148}"

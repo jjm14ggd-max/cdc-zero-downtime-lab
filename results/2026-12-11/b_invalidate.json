@@ -1,0 +1,32 @@
+{
+  "limit": "16MB",
+  "max_wal_size": "64MB",
+  "lost_at_s": 11.48,
+  "slot_after": {
+    "exists": true,
+    "active": false,
+    "wal_status": "lost",
+    "safe_wal_size": null,
+    "behind_bytes": 39376776,
+    "retained_bytes": 0
+  },
+  "load": {
+    "elapsed_s": 11.51,
+    "commits": 13182,
+    "errors": 0,
+    "hb": 0,
+    "tps_mean": 1145.6,
+    "tps_peak": 1419.5,
+    "commit_ms_p50": 8.37,
+    "commit_ms_p95": 13.03,
+    "commit_ms_p99": 17.25,
+    "commit_ms_max": 37.61
+  },
+  "publisher_writable": true,
+  "apply_worker_dead": true,
+  "log": [
+    "DETAIL:  This slot has been invalidated because it exceeded the maximum reserved size.",
+    "DETAIL:  This slot has been invalidated because it exceeded the maximum reserved size."
+  ],
+  "checkpoints": 8
+}

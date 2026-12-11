@@ -1,0 +1,66 @@
+{
+  "catchup_start_s": 0.01,
+  "b1": {
+    "elapsed_s": 30.08,
+    "commits": 32876,
+    "errors": 0,
+    "hb": 0,
+    "tps_mean": 1092.8,
+    "tps_peak": 1747.4,
+    "commit_ms_p50": 8.05,
+    "commit_ms_p95": 12.74,
+    "commit_ms_p99": 18.25,
+    "commit_ms_max": 1415.94,
+    "phase": "b1_unguarded",
+    "seconds": 30.1,
+    "status_change_at_s": null,
+    "retained_bytes_at_end": 100414888,
+    "growth_MBps": 3.34
+  },
+  "b2_catchup_s": 4.73,
+  "b2_backlog_MB": 100.4,
+  "b2_drain_MBps": 21.2,
+  "b3": {
+    "elapsed_s": 29.46,
+    "commits": 23196,
+    "errors": 0,
+    "hb": 0,
+    "tps_mean": 787.3,
+    "tps_peak": 1787.5,
+    "commit_ms_p50": 7.97,
+    "commit_ms_p95": 13.31,
+    "commit_ms_p99": 107.48,
+    "commit_ms_max": 1405.54,
+    "phase": "b3_guarded",
+    "seconds": 29.47,
+    "status_change_at_s": 29.45,
+    "slot_after": {
+      "exists": true,
+      "active": false,
+      "wal_status": "unreserved",
+      "safe_wal_size": -297040,
+      "behind_bytes": 62749464,
+      "retained_bytes": 78880104
+    }
+  },
+  "b3_limit": "64MB",
+  "b3_max_wal_size": "128MB",
+  "b3_publisher_writable": true,
+  "b4": {
+    "apply_worker_dead": false,
+    "slot_after_resume": {
+      "exists": true,
+      "active": true,
+      "wal_status": "reserved",
+      "safe_wal_size": 50030048,
+      "behind_bytes": 56,
+      "retained_bytes": 20408152
+    },
+    "log": [
+      "2026-12-11 08:41:28.508 KST [sub1] ERROR:  could not start WAL streaming: ERROR:  replication slot \"sub1_slot\" is active for PID 117"
+    ],
+    "resumed": true,
+    "drain_s": 0.1
+  },
+  "resynced": false
+}

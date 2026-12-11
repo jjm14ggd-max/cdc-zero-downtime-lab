@@ -1,0 +1,9 @@
+t_ms,step,detail
+7440.3,rebuild,subscriber re-synced in 7.4s
+11494.4,freeze,"read_only effect 51.6 ms, rejected=True"
+12094.4,drain,"600.0 ms, behind=0"
+12124.4,pub_rows_at_promote,203403
+12124.4,sequences,skipped (ablation)
+12158.6,promote,34.2 ms
+22162.8,repoint,first write after None ms
+25492.4,verify,"{""old_count"": 203403, ""new_count"": 203403, ""pub_count_before_promote"": 203403, ""post_cutover_writes"": 0, ""expected_new_count"": 203403, ""count_matches"": true, ""old_md5"": ""4a75d764c93acc5bd8758ed36a2271d2"", ""new_md5"": ""4a75d764c93acc5bd8758ed36a2271d2"", ""app_keys_before_freeze"": 381, ""lost_keys"": 0, ""duplicate_keys"": 0, ""sequence_test_insert"": ""FAILED: UniqueViolation""}"

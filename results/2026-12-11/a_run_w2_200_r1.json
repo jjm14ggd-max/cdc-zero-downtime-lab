@@ -1,0 +1,30 @@
+{
+  "run": "w2_200_r1",
+  "scenario": "w2_200",
+  "load": {
+    "elapsed_s": 20.02,
+    "commits": 4002,
+    "errors": 0,
+    "hb": 191,
+    "tps_mean": 199.9,
+    "tps_peak": 207.9,
+    "commit_ms_p50": 4.69,
+    "commit_ms_p95": 8.98,
+    "commit_ms_p99": 12.33,
+    "commit_ms_max": 21.41,
+    "wall_s": 1.62
+  },
+  "pub_tps_steady": 200.0,
+  "sub_tps_steady": 160.8,
+  "pub_events_steady": 2558,
+  "apply_ratio": 1.005,
+  "slot_behind_p50_bytes": 31792,
+  "slot_behind_p95_bytes": 54112,
+  "slot_behind_max_bytes": 61880,
+  "hb_lag_p50_ms": 4.61,
+  "hb_lag_p95_ms": 8.76,
+  "hb_lag_max_ms": 23.45,
+  "hb_lag_warmup_max_ms": 9.58,
+  "drain_after_stop_s": 0.6,
+  "samples": 214
+}

@@ -1,0 +1,32 @@
+{
+  "round": "nofreeze_r1",
+  "mode": "no_freeze",
+  "rebuild_s": 5.8,
+  "freeze_ms": null,
+  "drain_ms": null,
+  "seqsync_ms": 41.8,
+  "promote_ms": 35.0,
+  "first_write_ms": 69.0,
+  "cutover_ms": null,
+  "app_commits": 931,
+  "app_failures": 3,
+  "dup_failures": 2,
+  "last_error": "UniqueViolation: duplicate key value violates unique constraint \"orders_pkey\"",
+  "outbox_published": 932,
+  "outbox_dups": 2,
+  "verify": {
+    "old_count": 203018,
+    "new_count": 203422,
+    "pub_count_before_promote": 203007,
+    "post_cutover_writes": 409,
+    "expected_new_count": 203416,
+    "count_matches": false,
+    "old_md5": "0caa88d98762f352832f55f2fdb9a92a",
+    "new_md5": "13b7b689c73f61b1ffb5efabb43ad9df",
+    "app_keys_before_freeze": 931,
+    "lost_keys": 4,
+    "duplicate_keys": 0,
+    "sequence_test_insert": 203423
+  },
+  "round_wall_s": 13.3
+}

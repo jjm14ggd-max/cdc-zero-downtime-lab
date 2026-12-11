@@ -1,0 +1,32 @@
+{
+  "round": "safe_r5",
+  "mode": "safe",
+  "rebuild_s": 3.8,
+  "freeze_ms": 49.7,
+  "drain_ms": 599.0,
+  "seqsync_ms": 31.6,
+  "promote_ms": 34.6,
+  "first_write_ms": 24.0,
+  "cutover_ms": 759.7,
+  "app_commits": 927,
+  "app_failures": 37,
+  "dup_failures": 0,
+  "last_error": "ReadOnlySqlTransaction: cannot execute INSERT in a read-only transaction",
+  "outbox_published": 927,
+  "outbox_dups": 0,
+  "verify": {
+    "old_count": 202495,
+    "new_count": 202888,
+    "pub_count_before_promote": 202495,
+    "post_cutover_writes": 393,
+    "expected_new_count": 202888,
+    "count_matches": true,
+    "old_md5": "4515c438788156d0a2ddfb15378d3299",
+    "new_md5": "e340aa432b6e39cc2828c3a7dff789aa",
+    "app_keys_before_freeze": 529,
+    "lost_keys": 0,
+    "duplicate_keys": 0,
+    "sequence_test_insert": 202889
+  },
+  "round_wall_s": 11.8
+}

@@ -1,0 +1,15 @@
+# lab runtime — never committed
+run/
+*.log
+__pycache__/
+*.pyc
+.venv/
+
+# local result files that only make sense on the machine that produced them
+results/*/logs/
+results/*/c_sink_*.jsonl
+
+# editor / OS noise
+.DS_Store
+.idea/
+.vscode/
