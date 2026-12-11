@@ -219,13 +219,16 @@ def figure(a_table, b, c_rows, c_agg):
         sy = Scale(0, ymax, ay1, ay0)
         out.append(axis_y(ax0, ax1, ay0, ay1, [0, ymax / 4, ymax / 2, 3 * ymax / 4, ymax],
                           "지연(ms)", lambda v: f"{v:.0f}"))
+        prev_x = None
         for r in pts:
             x = sx(r["pub_tps"])
             out.append(f'<line x1="{x:.1f}" y1="{ay0}" x2="{x:.1f}" y2="{ay1}" stroke="{GRID}"/>')
             label = {"w2_200": "요청 200", "w4_500": "요청 500",
                      "w8_1200": "요청 1,200", "w16_max": "무제한"}.get(r["scenario"], r["scenario"])
-            out.append(txt(x, ay1 + 16, f'{r["pub_tps"]:.0f} TPS', 10, MUTED, anchor="middle"))
-            out.append(txt(x, ay1 + 30, label, 9, MUTED, anchor="middle"))
+            dy = 0 if (prev_x is None or x - prev_x > 58) else 18
+            out.append(txt(x, ay1 + 16 + dy, f'{r["pub_tps"]:.0f} TPS', 10, MUTED, anchor="middle"))
+            out.append(txt(x, ay1 + 30 + dy, label, 9, MUTED, anchor="middle"))
+            prev_x = x
         p95 = [(sx(r["pub_tps"]), sy(r["hb_p95_ms"])) for r in pts if r["hb_p95_ms"]]
         p50 = [(sx(r["pub_tps"]), sy(r["hb_p50_ms"])) for r in pts if r["hb_p50_ms"]]
         out.append(polylines(p95, WARN))
@@ -317,10 +320,10 @@ def figure(a_table, b, c_rows, c_agg):
             out.append(txt(x + bw / 2, sy(acc) - 6, f'{acc:.0f}', 10, INK, anchor="middle",
                            weight="600"))
         for j, (_, color, label) in enumerate(parts):
-            lx = cx0 + j * 150
-            ly = py3 + ph3 - 26
-            out.append(f'<rect x="{lx}" y="{ly - 8}" width="10" height="10" rx="2" fill="{color}"/>')
-            out.append(txt(lx + 16, ly + 1, label, 10, SOFT))
+            lx = cx1 - 5 * 104 + j * 104
+            ly = py3 + 26
+            out.append(f'<rect x="{lx}" y="{ly - 9}" width="10" height="10" rx="2" fill="{color}"/>')
+            out.append(txt(lx + 15, ly, label, 9.5, SOFT))
         note = ("단계를 빼면: 읽기전용·잔여반영 생략 5회 중 4~5행 유실·아웃박스 2회 중복, "
                 "시퀀스 생략 시 첫 쓰기 10초 내 실패(중복키 671회)")
         out.append(txt(cx0, py3 + ph3 - 8, note, 10, WARN))
