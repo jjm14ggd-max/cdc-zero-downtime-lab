@@ -1,0 +1,4 @@
+# Python dependencies for the CDC lab.
+# PostgreSQL 16.2 itself comes from the pgserver wheel (see README section 7).
+psycopg[binary]>=3.1
+pgserver>=0.8
