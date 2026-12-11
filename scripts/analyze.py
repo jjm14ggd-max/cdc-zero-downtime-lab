@@ -222,9 +222,10 @@ def figure(a_table, b, c_rows, c_agg):
         for r in pts:
             x = sx(r["pub_tps"])
             out.append(f'<line x1="{x:.1f}" y1="{ay0}" x2="{x:.1f}" y2="{ay1}" stroke="{GRID}"/>')
-            out.append(txt(x, ay1 + 16, f'{r["pub_tps"]:.0f}', 10, MUTED, anchor="middle"))
-            out.append(txt(x, ay1 + 30, r["scenario"].replace("w", "").replace("_", "·"), 9, MUTED,
-                           anchor="middle"))
+            label = {"w2_200": "요청 200", "w4_500": "요청 500",
+                     "w8_1200": "요청 1,200", "w16_max": "무제한"}.get(r["scenario"], r["scenario"])
+            out.append(txt(x, ay1 + 16, f'{r["pub_tps"]:.0f} TPS', 10, MUTED, anchor="middle"))
+            out.append(txt(x, ay1 + 30, label, 9, MUTED, anchor="middle"))
         p95 = [(sx(r["pub_tps"]), sy(r["hb_p95_ms"])) for r in pts if r["hb_p95_ms"]]
         p50 = [(sx(r["pub_tps"]), sy(r["hb_p50_ms"])) for r in pts if r["hb_p50_ms"]]
         out.append(polylines(p95, WARN))
@@ -265,7 +266,7 @@ def figure(a_table, b, c_rows, c_agg):
         sx = Scale(0, xmax, bx0, bx1)
         sy = Scale(0, ymax, by1, by0)
         tick_vals = [0, ymax / 4, ymax / 2, 3 * ymax / 4, ymax]
-        out.append(axis_y(bx0, bx1, by0, by1, tick_vals, "보관 WAL(MB)", lambda v: f"{v:.0f}"))
+        out.append(axis_y(bx0, bx1, by0, by1, tick_vals, "WAL(MB)", lambda v: f"{v:.0f}"))
         for t in (0, xmax / 4, xmax / 2, 3 * xmax / 4, xmax):
             out.append(txt(sx(t), by1 + 16, f"{t:.0f}s", 10, MUTED, anchor="middle"))
         colors = {"b1_unguarded": WARN, "b3_guarded": ACCENT}
@@ -273,6 +274,8 @@ def figure(a_table, b, c_rows, c_agg):
         for name, pts in series.items():
             if name not in colors:
                 continue
+            peak = max(range(len(pts)), key=lambda i: pts[i][1])
+            pts = pts[:peak + 1]
             out.append(polylines([(sx(t), sy(v)) for t, v in pts], colors[name], 2.2))
             if pts:
                 t_end, v_end = pts[-1]
@@ -309,7 +312,7 @@ def figure(a_table, b, c_rows, c_agg):
                 out.append(f'<rect x="{x:.1f}" y="{y_top:.1f}" width="{bw:.1f}" '
                            f'height="{max(0.6, y_bot - y_top):.1f}" fill="{color}"/>')
                 acc += v
-            out.append(txt(x + bw / 2, cy1 + 16, r["round"].replace("_", " "), 10, MUTED,
+            out.append(txt(x + bw / 2, cy1 + 18, r["round"].replace("_", " "), 10, MUTED,
                            anchor="middle"))
             out.append(txt(x + bw / 2, sy(acc) - 6, f'{acc:.0f}', 10, INK, anchor="middle",
                            weight="600"))
