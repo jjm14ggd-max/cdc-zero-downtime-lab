@@ -2,6 +2,7 @@
 
 > 필명 `minidata` · 측정일 2026-12-11 · PostgreSQL 16.2 (Debian build) · 재현 가능한 스크립트 + 원자료 CSV
 > 같은 호스트에 게시자 1대(:15432)와 구독자 2대(:15433, :15434)를 띄우고, **부하·중단·컷오버를 실제로 돌려서** 숫자를 뽑았습니다.
+> 실험 D(장애 조치·병렬 적용): 스크립트 추가, 아직 측정 안 함 ([`docs/experiment-d.md`](docs/experiment-d.md))
 
 "CDC 붙이면 무중단 전환 된다더라"를 문서가 아니라 내 랩에서 확인한 기록입니다. 모든 수치는 `results/2026-12-11/`의 원자료 CSV에서 나왔고, 그림은 [`docs/cdc-lag-benchmark.svg`](docs/cdc-lag-benchmark.svg) 하나로 정리했습니다.
 
@@ -17,6 +18,8 @@
 | 잃은 슬롯은 어떻게 되나 | 복구가 아니라 **재동기화**다. 167만 행을 스키마부터 다시 받는 데 28초(로컬, pg_dump + COPY). 구독자는 처음부터 다시 받는다 |
 | 무중단 컷오버는 얼마나 걸리나 | 5회 측정 **총 759–868ms (p50 761ms)**, 그중 잔여 반영(drain)이 599–689ms로 대부분. **유실 0행, 중복 0건, 아웃박스 중복 발행 0건** |
 | 단계를 빼면 어떻게 되나 | 읽기전용·drain을 빼면 **4–5행 유실 + 아웃박스 2회 중복 발행**, 시퀀스 동기화를 빼면 **첫 쓰기가 10초 안에 성공하지 못한다**(중복키 671회) |
+| 장애 조치(동결 없음)는 얼마나 잃나 | **아직 측정 안 함** — `scripts/exp_d1_failover.py` 스크립트만 추가됨. 게시자가 죽으면 시퀀스 값을 읽을 수 없어 구독자의 `max(id)`에서 맞춘다 |
+| 병렬 적용은 지연을 줄이나 | **아직 측정 안 함** — `scripts/exp_d2_parallel.py` 스크립트만 추가됨. 작은 트랜잭션 다수(D2a)와 큰 트랜잭션 1개(D2b)를 분리해서 잰다 |
 
 ---
 
@@ -171,7 +174,53 @@ DETAIL:  This slot has been invalidated because it exceeded the maximum reserved
 
 ---
 
-## 5. 이 랩에서 확인한 함정 7가지
+## 5. 실험 D — 장애 조치와 병렬 적용 (스크립트만, 아직 측정 안 함)
+
+자세한 설계는 [`docs/experiment-d.md`](docs/experiment-d.md)에 있다. 아래 표의
+모든 칸은 **아직 측정 안 함**이다 — 스크립트만 추가된 상태다.
+
+### D1 — 장애 조치: `scripts/exp_d1_failover.py`
+
+게시자를 `pg_ctl -m immediate stop`으로 죽인다. 동결도, drain도 없다. 앱은
+같은 멱등키로 계속 재시도하고, 승격은 구독자가 맡는다.
+
+| 측정 항목 | 값 |
+|---|---|
+| crash → detect | 아직 측정 안 함 |
+| 총 중단 (downtime, crash → 첫 쓰기 성공) | 아직 측정 안 함 |
+| 유실 키 | 아직 측정 안 함 |
+| 아웃박스 중복 발행 | 아직 측정 안 함 |
+
+실험 C와 다른 점이 하나 있다. C는 살아 있는 게시자에서 시퀀스 `last_value`를
+읽지만, D1에서는 게시자가 죽어서 그 값을 읽을 수 없다. 그래서 구독자
+테이블의 `max(id)`에서 `setval`한다. 감지부터 승격까지의 대기 시간은
+기본값 5초(`LAB_FAILOVER_DETECT_S`)로 가정한 것이지 측정한 것이 아니다.
+구 게시자는 정지 상태로 두고, 새 프라이머리는 sub1(:15433)이다. 랩을 처음부터
+다시 만들려면 `bash scripts/setup_cluster.sh`를 실행한다.
+
+### D2 — 병렬 적용: `scripts/exp_d2_parallel.py`
+
+`max_parallel_apply_workers_per_subscription`을 0 / 2 / 4로 바꿔가며 잰다.
+질문을 둘로 나눴다. D2a는 작은 트랜잭션 다수(1,200 TPS, 실험 A와 같은 모양),
+D2b는 큰 트랜잭션 1개(`streaming = parallel`, 10만 행)다. D2a는 이득이 거의
+없을 것이라는 가설을 검증하는 실험이다 — 이득이 없어도 결과다.
+
+| 측정 항목 | 값 |
+|---|---|
+| D2a 지연 p50 / p95 (parallel 0 / 2 / 4) | 아직 측정 안 함 |
+| D2b 첫 행이 보이기까지 (streaming = parallel) | 아직 측정 안 함 |
+
+스크립트는 끝날 때 `parallel = 2, streaming = off,
+logical_decoding_work_mem = 64MB`로 되돌리고 구독자를 재시작한다.
+
+```bash
+python3 scripts/exp_d1_failover.py       # 실험 D1 (장애 조치)
+python3 scripts/exp_d2_parallel.py       # 실험 D2 (병렬 적용)
+```
+
+---
+
+## 6. 이 랩에서 확인한 함정 7가지
 
 1. **트리거는 복제 적용 시 발화하지 않는다.** apply worker가 `session_replication_role = replica`로 돌기 때문. 계측·감사 트리거를 구독자에 달았다면 `ENABLE REPLICA TRIGGER`가 필요하다.
 2. **시퀀스는 복제되지 않는다.** 스키마를 덤프해 만들면 시퀀스는 1부터 시작한다. 컷오버 때 `setval`이 없으면 INSERT가 죽는다.
@@ -183,11 +232,11 @@ DETAIL:  This slot has been invalidated because it exceeded the maximum reserved
 
 ---
 
-## 6. 재현
+## 7. 재현
 
 ```bash
 # 0) PostgreSQL 16.2 바이너리 (서버 바이너리가 없는 환경)
-python3 -m pip install pgserver psycopg[binary]
+python3 -m pip install -r requirements.txt   # psycopg[binary] + pgserver
 export PG_BIN=$(python3 -c "import pgserver,os;print(os.path.dirname(pgserver.__file__)+'/pginstall/bin')")
 $PG_BIN/postgres --version        # postgres (PostgreSQL) 16.2
 
@@ -199,9 +248,12 @@ python3 scripts/exp_a_lag.py            # 4 시나리오 × 2회 + 배치/장기
 python3 scripts/exp_b_slot.py           # B1~B4
 python3 scripts/exp_b2_invalidate.py    # 슬롯 lost 강제
 python3 scripts/exp_c_cutover.py safe_r1:safe safe_r2:safe ... nofreeze_r1:nofreeze
+python3 scripts/exp_d1_failover.py       # 실험 D1 (장애 조치, 아직 측정 안 함)
+python3 scripts/exp_d2_parallel.py       # 실험 D2 (병렬 적용, 아직 측정 안 함)
 
 # 3) 요약 + 그림
 python3 scripts/analyze.py              # results/<날짜>/summary.json, docs/cdc-lag-benchmark.svg
+python3 scripts/check_lab.py            # 정적 검사 (컴파일·파싱·링크·마스킹, PG 불필요)
 
 # 4) 정리
 bash scripts/stop_cluster.sh            # 데이터 디렉터리는 run/ (git 무시)
@@ -210,23 +262,27 @@ bash scripts/stop_cluster.sh            # 데이터 디렉터리는 run/ (git �
 - `LAB_ROOT`, `LAB_OUT`, `PG_BIN` 환경변수로 경로를 바꿉니다. 결과 파일에는 절대경로가 남지 않습니다.
 - 데이터 디렉터리(`run/`)는 커밋하지 않습니다. 원자료 CSV/JSON과 재현 스크립트만 저장소에 들어 있습니다.
 
-## 7. 한계 (숫자를 인용할 때 같이 말해야 하는 것)
+## 8. 한계 (숫자를 인용할 때 같이 말해야 하는 것)
 
 - **같은 호스트, localhost.** 링크 RTT가 0에 가깝습니다. 실제 구간에서는 `RTT × 커밋 레이트`만큼 지연과 유실 창이 커집니다.
 - **4 vCPU 공유 호스트.** 커밋 p99가 100ms 단위로 튀는 구간이 있었고, "무제한" 시나리오가 가장 재현성이 낮습니다. 표의 범위가 그 흔적입니다.
-- **적용 워커 1개(구독당).** 테이블이 6개뿐이라 병렬 적용 이득이 없습니다. 테이블이 많고 트랜잭션이 독립적이면 `max_parallel_apply_workers_per_subscription`의 효과를 따로 재야 합니다.
+- **적용 워커 1개(구독당).** 테이블이 6개뿐이라 병렬 적용 이득이 없습니다. 효과는 실험 D2(`scripts/exp_d2_parallel.py`)로 재는 스크립트를 추가했으나 **아직 측정 안 함**이다.
 - **PG 16 기준.** 시퀀스 비복제, `disable_on_error` 부재 등은 17 이후와 다릅니다.
-- 이 랩은 **계획된 컷오버(switchover)** 입니다. 장애 조치는 동결 단계가 없으므로 유실 창이 다릅니다.
+- 이 랩은 **계획된 컷오버(switchover)** 입니다. 장애 조치는 동결 단계가 없으므로 유실 창이 다릅니다. 장애 조치는 실험 D1(`scripts/exp_d1_failover.py`)로 재는 스크립트를 추가했으나 **아직 측정 안 함**이다.
+- **실험 D는 스크립트만 있다.** D1·D2 모두 로컬에서 실행하지 않았으므로 측정값이 없다. 검증은 `scripts/check_lab.py`와 GitHub Actions CI의 정적 검사로 대신한다.
 
-## 8. 디렉터리
+## 9. 디렉터리
 
 ```
 cdc-zero-downtime-lab/
 ├── README.md
+├── requirements.txt               psycopg[binary] + pgserver
+├── .github/workflows/ci.yml      정적 검사 (컴파일·파싱·링크·마스킹)
 ├── LICENSE                       MIT
 ├── docs/cdc-lag-benchmark.svg    실측 3패널 차트
+├── docs/experiment-d.md          실험 D 설계 (아직 측정 안 함)
 ├── scripts/
-│   ├── env.sh                    PG_BIN / LAB_ROOT / 포트
+│   ├── env.sh                    PG_BIN / LAB_ROOT / 포트 (PG_BIN을 PATH 앞에 둠)
 │   ├── setup_cluster.sh          3노드 initdb + 시드 + 구독
 │   ├── start_cluster.sh  stop_cluster.sh
 │   ├── bootstrap.sql             스키마 · 출판 · 권한
@@ -236,11 +292,14 @@ cdc-zero-downtime-lab/
 │   ├── exp_b_slot.py             실험 B (B1~B4)
 │   ├── exp_b2_invalidate.py      실험 B' (슬롯 lost 강제)
 │   ├── exp_c_cutover.py          실험 C (안전/생략 모드)
+│   ├── exp_d1_failover.py        실험 D1 (장애 조치, 아직 측정 안 함)
+│   ├── exp_d2_parallel.py        실험 D2 (병렬 적용, 아직 측정 안 함)
 │   ├── rebuild_subscriber.py     컷오버 후 재동기화
+│   ├── check_lab.py              정적 검사 (PG 불필요)
 │   └── analyze.py                summary.json + SVG
 └── results/2026-12-11/           원자료 CSV/JSON (마스킹된 경로)
 ```
 
-## 9. 라이선스
+## 10. 라이선스
 
-MIT — [`LICENSE`](LICENSE). 수치를 인용할 때는 측정 환경(§7)을 함께 적어 주세요.
+MIT — [`LICENSE`](LICENSE). 수치를 인용할 때는 측정 환경(§8)을 함께 적어 주세요.
