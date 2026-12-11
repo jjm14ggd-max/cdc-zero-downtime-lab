@@ -7,7 +7,7 @@ __pycache__/
 
 # local result files that only make sense on the machine that produced them
 results/*/logs/
-results/*/c_sink_*.jsonl
+results/*/*_sink_*.jsonl
 
 # editor / OS noise
 .DS_Store

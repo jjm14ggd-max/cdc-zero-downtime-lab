@@ -146,6 +146,37 @@ def summarise_c():
     return rows, agg
 
 
+def summarise_d():
+    """Experiment D summary; measured=False until D has actually been run."""
+    d1 = load("d1_round_*.json")
+    d2 = load("d2_run_*.json")
+    out: dict = {"measured": bool(d1 or d2)}
+    if not (d1 or d2):
+        out["note"] = "아직 측정 안 함 — scripts/exp_d1_failover.py, scripts/exp_d2_parallel.py"
+        out["d1_rounds"] = []
+        out["d2_runs"] = []
+        return out
+    out["d1_rounds"] = [{
+        "round": r["round"], "downtime_ms": r.get("downtime_ms"),
+        "crash_to_detect_ms": r.get("crash_to_detect_ms"),
+        "promote_ms": r.get("promote_ms"), "seqsync_ms": r.get("seqsync_ms"),
+        "first_write_ms": r.get("first_write_ms"),
+        "lost_keys": r.get("verify", {}).get("lost_keys"),
+        "outbox_dups": r.get("outbox_dups"),
+    } for r in d1]
+    out["d2_runs"] = [{
+        "run": r["run"], "experiment": r.get("experiment"),
+        "parallel_workers": r.get("parallel_workers"),
+        "streaming": r.get("streaming"),
+        "pub_tps_steady": r.get("pub_tps_steady"),
+        "apply_ratio": r.get("apply_ratio"),
+        "hb_lag_p50_ms": r.get("hb_lag_p50_ms"),
+        "hb_lag_p95_ms": r.get("hb_lag_p95_ms"),
+        "first_visible_s": r.get("first_visible_s"),
+    } for r in d2]
+    return out
+
+
 # --------------------------------------------------------------------------- SVG
 
 
@@ -337,7 +368,7 @@ def main():
     b = summarise_b()
     c_rows, c_agg = summarise_c()
     summary = {"experiment_a": a, "experiment_b": b, "experiment_c": c_rows,
-               "experiment_c_summary": c_agg}
+               "experiment_c_summary": c_agg, "experiment_d": summarise_d()}
     with open(os.path.join(OUT, "summary.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
     svg = figure(a, b, c_rows, c_agg)

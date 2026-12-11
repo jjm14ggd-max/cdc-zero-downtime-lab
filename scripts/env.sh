@@ -30,6 +30,10 @@ if [[ -z "${PG_BIN:-}" || ! -x "$PG_BIN/postgres" ]]; then
   exit 1
 fi
 
+# setup_cluster.sh / exp_* 스크립트는 bare psql, createdb, pg_dump를 부른다.
+# 시스템에 PostgreSQL이 없어도 돌아가도록 PG_BIN을 PATH 앞에 둔다.
+export PATH="$PG_BIN:$PATH"
+
 # Some containers have no passwd entry for the running uid, and initdb calls getpwuid().
 # Point LAB_PRELOAD at a getpwuid shim (e.g. nss_wrapper's libpwnam.so) when that happens.
 if [[ -n "${LAB_PRELOAD:-}" ]]; then
