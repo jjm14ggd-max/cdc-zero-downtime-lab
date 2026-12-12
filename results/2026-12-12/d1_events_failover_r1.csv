@@ -1,0 +1,11 @@
+t_ms,step,detail
+5743.7,rebuild,subscriber re-synced in 5.7s
+9768.0,steady,publisher rows before crash: 202594
+9870.7,crash,"pg_ctl -m immediate stop (waiting for server to shut down.... done
+server stopped)"
+10072.8,detect,crash->detect 304.7 ms (first failed connect 0.6 ms after detect start)
+14768.1,detect_delay,configured 5.0s before promoting
+14881.3,promote,113.1 ms
+15006.2,sequences,"124.9 ms from max(id): {'customers': 5000, 'orders': 202595, 'order_events': 313628, 'sessions': 0, 'outbox': 88, 'hb': 701}"
+15046.6,repoint,first write after 36.8 ms
+18345.2,verify,"{""old_count_before_crash"": 202594, ""new_count"": 202672, ""post_failover_writes"": 77, ""expected_new_count"": 202671, ""count_matches"": false, ""new_md5"": ""8bdacb8332b13fc4c079c05ddfa34aeb"", ""app_keys_before_crash"": 87, ""lost_keys"": 0, ""duplicate_keys"": 0, ""sequence_test_insert"": 202673}"

@@ -1,0 +1,31 @@
+{
+  "round": "failover_r1",
+  "mode": "failover",
+  "rebuild_s": 5.7,
+  "detect_delay_s": 5.0,
+  "crash_to_detect_ms": 304.7,
+  "promote_ms": 113.1,
+  "seqsync_ms": 124.9,
+  "first_write_ms": 36.8,
+  "downtime_ms": 5274.9,
+  "app_commits": 165,
+  "app_failures": 489,
+  "dup_failures": 0,
+  "last_error": "OperationalError: connection failed: connection to server at \"127.0.0.1\", port 15432 failed: Connection refused",
+  "outbox_published": 164,
+  "outbox_dups": 0,
+  "verify": {
+    "old_count_before_crash": 202594,
+    "new_count": 202672,
+    "post_failover_writes": 77,
+    "expected_new_count": 202671,
+    "count_matches": false,
+    "new_md5": "8bdacb8332b13fc4c079c05ddfa34aeb",
+    "app_keys_before_crash": 87,
+    "lost_keys": 0,
+    "duplicate_keys": 0,
+    "sequence_test_insert": 202673
+  },
+  "round_wall_s": 18.3,
+  "restore": "old publisher left STOPPED; new primary is sub1 (:15433). Rebuild with: bash scripts/setup_cluster.sh"
+}

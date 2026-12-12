@@ -1,0 +1,33 @@
+{
+  "run": "par2_w8_r1",
+  "scenario": "par2_w8",
+  "load": {
+    "elapsed_s": 20.15,
+    "commits": 3010,
+    "errors": 0,
+    "hb": 130,
+    "tps_mean": 149.3,
+    "tps_peak": 315.9,
+    "commit_ms_p50": 42.37,
+    "commit_ms_p95": 103.96,
+    "commit_ms_p99": 164.84,
+    "commit_ms_max": 205.13,
+    "wall_s": 1.72
+  },
+  "pub_tps_steady": 165.5,
+  "sub_tps_steady": 126.7,
+  "pub_events_steady": 2123,
+  "apply_ratio": 0.952,
+  "slot_behind_p50_bytes": 20856,
+  "slot_behind_p95_bytes": 42736,
+  "slot_behind_max_bytes": 56560,
+  "hb_lag_p50_ms": 34.23,
+  "hb_lag_p95_ms": 102.94,
+  "hb_lag_max_ms": 177.53,
+  "hb_lag_warmup_max_ms": 207.34,
+  "drain_after_stop_s": 0.7,
+  "samples": 204,
+  "parallel_workers": 2,
+  "streaming": "off",
+  "experiment": "d2a_paced"
+}
