@@ -33,7 +33,7 @@ import sys
 import time
 
 import labcfg
-import exp_a
+import exp_a_lag as exp_a
 
 OUT = labcfg.OUT
 DEFAULT_PARALLEL = 2
@@ -53,10 +53,17 @@ def lab_dir(name: str) -> str:
 
 def restart_sub1(timeout: float = 120.0):
     ctl = os.path.join(pg_bin(), "pg_ctl")
-    r = subprocess.run([ctl, "-D", lab_dir("sub1"), "-m", "fast", "restart", "-w", "-t", "60"],
-                       capture_output=True, text=True, timeout=180)
+    # NB: never capture_output here. pg_ctl start leaves the new postmaster
+    # holding pg_ctl's stdout/stderr open for its whole lifetime, so
+    # communicate() would wait for EOF until the timeout even though pg_ctl
+    # itself finished in under a second. Log to a file instead.
+    log_path = os.path.join(OUT, "logs", "d2_restart_sub1.log")
+    os.makedirs(os.path.dirname(log_path), exist_ok=True)
+    with open(log_path, "ab") as lf:
+        r = subprocess.run([ctl, "-D", lab_dir("sub1"), "-m", "fast", "restart", "-w", "-t", "60"],
+                           stdout=lf, stderr=subprocess.STDOUT, timeout=180)
     if r.returncode != 0:
-        raise RuntimeError(f"pg_ctl restart sub1 failed: {r.stderr.strip()[:300]}")
+        raise RuntimeError(f"pg_ctl restart sub1 failed (see {log_path})")
     t0 = time.perf_counter()
     while time.perf_counter() - t0 < timeout:
         try:
