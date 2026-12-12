@@ -3,6 +3,7 @@
 > 필명 `minidata` · 측정일 2026-12-11 · PostgreSQL 16.2 (Debian build) · 재현 가능한 스크립트 + 원자료 CSV
 > 같은 호스트에 게시자 1대(:15432)와 구독자 2대(:15433, :15434)를 띄우고, **부하·중단·컷오버를 실제로 돌려서** 숫자를 뽑았습니다.
 > 실험 D(장애 조치·병렬 적용): 스크립트 추가, 아직 측정 안 함 ([`docs/experiment-d.md`](docs/experiment-d.md))
+> 실험 E(PG19 wal_level 무재시작 전환): 하네스만 추가, 아직 측정 안 함 ([`docs/experiment-e.md`](docs/experiment-e.md))
 
 "CDC 붙이면 무중단 전환 된다더라"를 문서가 아니라 내 랩에서 확인한 기록입니다. 모든 수치는 `results/2026-12-11/`의 원자료 CSV에서 나왔고, 그림은 [`docs/cdc-lag-benchmark.svg`](docs/cdc-lag-benchmark.svg) 하나로 정리했습니다.
 
@@ -20,6 +21,7 @@
 | 단계를 빼면 어떻게 되나 | 읽기전용·drain을 빼면 **4–5행 유실 + 아웃박스 2회 중복 발행**, 시퀀스 동기화를 빼면 **첫 쓰기가 10초 안에 성공하지 못한다**(중복키 671회) |
 | 장애 조치(동결 없음)는 얼마나 잃나 | **아직 측정 안 함** — `scripts/exp_d1_failover.py` 스크립트만 추가됨. 게시자가 죽으면 시퀀스 값을 읽을 수 없어 구독자의 `max(id)`에서 맞춘다 |
 | 병렬 적용은 지연을 줄이나 | **아직 측정 안 함** — `scripts/exp_d2_parallel.py` 스크립트만 추가됨. 작은 트랜잭션 다수(D2a)와 큰 트랜잭션 1개(D2b)를 분리해서 잰다 |
+| PG19에서 wal_level을 재시작 없이 logical로 바꿀 수 있나 | **아직 측정 안 함** — `scripts/exp_e1_wal_level.py` 하네스만 추가됨. 16.2에서는 재시작이 필요하다 |
 
 ---
 
@@ -218,6 +220,19 @@ python3 scripts/exp_d1_failover.py       # 실험 D1 (장애 조치)
 python3 scripts/exp_d2_parallel.py       # 실험 D2 (병렬 적용)
 ```
 
+### 실험 E — PG19 wal_level 무재시작 전환 (하네스만, 아직 측정 안 함)
+
+자세한 설계는 [`docs/experiment-e.md`](docs/experiment-e.md)에 있다.
+16.2에서는 `wal_level` 변경에 재시작이 필요하지만, 그 재시작에 드는
+유지보수 시간은 이 랩에서 잰 적이 없어 비교표의 시간 칸은 비어 있다.
+[`docs/exp-e-measurement-table.md`](docs/exp-e-measurement-table.md)의
+PostgreSQL 19 칸도 실행 전까지 비워 둔다. 실험 C의 컷오버 p50 761ms는
+`wal_level` 변경 시간이 아니라 컷오버 측정값이라 이 비교와 섞어 쓰지 않는다.
+
+```bash
+python3 scripts/exp_e1_wal_level.py       # 실험 E1 (PG19 인스턴스 필요, 아직 측정 안 함)
+```
+
 ---
 
 ## 6. 이 랩에서 확인한 함정 7가지
@@ -250,6 +265,7 @@ python3 scripts/exp_b2_invalidate.py    # 슬롯 lost 강제
 python3 scripts/exp_c_cutover.py safe_r1:safe safe_r2:safe ... nofreeze_r1:nofreeze
 python3 scripts/exp_d1_failover.py       # 실험 D1 (장애 조치, 아직 측정 안 함)
 python3 scripts/exp_d2_parallel.py       # 실험 D2 (병렬 적용, 아직 측정 안 함)
+python3 scripts/exp_e1_wal_level.py       # 실험 E1 (PG19 인스턴스 필요, 아직 측정 안 함)
 
 # 3) 요약 + 그림
 python3 scripts/analyze.py              # results/<날짜>/summary.json, docs/cdc-lag-benchmark.svg
@@ -270,6 +286,7 @@ bash scripts/stop_cluster.sh            # 데이터 디렉터리는 run/ (git �
 - **PG 16 기준.** 시퀀스 비복제, `disable_on_error` 부재 등은 17 이후와 다릅니다.
 - 이 랩은 **계획된 컷오버(switchover)** 입니다. 장애 조치는 동결 단계가 없으므로 유실 창이 다릅니다. 장애 조치는 실험 D1(`scripts/exp_d1_failover.py`)로 재는 스크립트를 추가했으나 **아직 측정 안 함**이다.
 - **실험 D는 스크립트만 있다.** D1·D2 모두 로컬에서 실행하지 않았으므로 측정값이 없다. 검증은 `scripts/check_lab.py`와 GitHub Actions CI의 정적 검사로 대신한다.
+- **실험 E는 하네스만 있다.** PG19 인스턴스를 띄우지 않았으므로 측정값이 없다. 16.2의 `wal_level` 변경 재시작 시간도 이 랩에서 잰 적이 없어 비교표의 시간 칸은 비어 있다.
 
 ## 9. 디렉터리
 
@@ -281,6 +298,8 @@ cdc-zero-downtime-lab/
 ├── LICENSE                       MIT
 ├── docs/cdc-lag-benchmark.svg    실측 3패널 차트
 ├── docs/experiment-d.md          실험 D 설계 (아직 측정 안 함)
+├── docs/experiment-e.md          실험 E 설계 (아직 측정 안 함)
+├── docs/exp-e-measurement-table.md  실험 E 측정표 (PG19 결과 칸 비어 있음)
 ├── scripts/
 │   ├── env.sh                    PG_BIN / LAB_ROOT / 포트 (PG_BIN을 PATH 앞에 둠)
 │   ├── setup_cluster.sh          3노드 initdb + 시드 + 구독
@@ -294,6 +313,7 @@ cdc-zero-downtime-lab/
 │   ├── exp_c_cutover.py          실험 C (안전/생략 모드)
 │   ├── exp_d1_failover.py        실험 D1 (장애 조치, 아직 측정 안 함)
 │   ├── exp_d2_parallel.py        실험 D2 (병렬 적용, 아직 측정 안 함)
+│   ├── exp_e1_wal_level.py       실험 E1 (PG19 wal_level, 아직 측정 안 함)
 │   ├── rebuild_subscriber.py     컷오버 후 재동기화
 │   ├── check_lab.py              정적 검사 (PG 불필요)
 │   └── analyze.py                summary.json + SVG
