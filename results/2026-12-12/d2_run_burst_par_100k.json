@@ -1,0 +1,17 @@
+{
+  "run": "burst_par_100k",
+  "rows": 100000,
+  "payload": 200,
+  "insert_s": 2.9,
+  "first_visible_s": 6.088,
+  "drain_s": 6.514,
+  "peak_slot_bytes": 31295624,
+  "stream_txns": 1,
+  "stream_count": 5,
+  "spill_txns": 0,
+  "spill_count": 0,
+  "logical_decoding_work_mem": "8MB",
+  "parallel_workers": 2,
+  "streaming": "parallel",
+  "experiment": "d2b_burst"
+}
