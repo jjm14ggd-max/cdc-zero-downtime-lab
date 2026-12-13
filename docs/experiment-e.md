@@ -6,10 +6,9 @@
 재시작해야 한다 — 재시작은 곧 유지보수 시간이다. 이 실험이 묻는 것은
 하나다. **PostgreSQL 19에서는 그 전환을 재시작 없이 할 수 있는가.**
 
-이 문서의 모든 수치는 **아직 측정 안 함**이다. 하네스만 추가된 상태이며,
-실제 로컬 실행은 별도 승인 뒤로 분리한다. 측정값이 나오는 대로
-[`docs/exp-e-measurement-table.md`](exp-e-measurement-table.md)의 빈칸을
-채운다. 실행하지 않은 PostgreSQL 19 결과 숫자는 만들지 않는다.
+2026-12-13 로컬 실행으로 2라운드를 측정했다. 결과는
+[`docs/exp-e-measurement-table.md`](exp-e-measurement-table.md)에 있다.
+실행하지 않은 PostgreSQL 19 결과 숫자는 만들지 않는다.
 
 ## 16.2 기준선 — 무엇과 비교하는가
 
@@ -69,12 +68,32 @@ PG19_PORT=15440 python3 scripts/exp_e1_wal_level.py          # e1_r1
 PG19_PORT=15440 python3 scripts/exp_e1_wal_level.py e1_r2
 ```
 
+## E1 측정 결과 (2026-12-13)
+
+로컬 실행 2라운드(e1_r1, e1_r2), PostgreSQL 19.0 (Ubuntu
+19.0-2.pgdg24.04+1, PGDG apt 설치), 포트 15440. 원자료
+`results/2026-12-13/e1_wal_level_*.json` 및 `e1_events_*.csv`.
+
+**결론: PG19에서도 `wal_level` 변경에는 재시작이 필요하다.**
+`ALTER SYSTEM SET wal_level = 'logical'` + `pg_reload_conf()` 후 30초를
+폴링해도 설정값은 `replica` 그대로, `pending_restart`는 True 그대로였다.
+두 라운드 모두 판정 `restart_required`, 서버 재시작은 없었다. 슬롯 검증은
+전제 조건 미충족으로 수행하지 않았다. 재시작 자체는 하지 않았으므로
+재시작 소요 시간과 쓰기 중단 시간은 아직 측정 안 함이다.
+
+측정 과정: 첫 실행 시도가 복원 단계의 `ALTER SYSTEM` 바인드 파라미터 버그로
+중단됐다. 스크립트를 수정(허용값 검증 후 리터럴 삽입)하고 e1_r1을 다시
+돌렸고, 깨끗한 상태에서 e1_r2로 재확인했다. 자세한 경위는
+[`docs/exp-e-measurement-table.md`](exp-e-measurement-table.md) 기록 규칙을
+참고한다.
+
 ## 이 PR에서 하지 않은 것
 
-- **로컬 실행·측정 없음.** PG19 인스턴스를 띄우지도, 스크립트를
-  돌리지도 않았다. 검증은 `scripts/check_lab.py`의 정적 검사와 GitHub
-  Actions CI(컴파일·파싱·링크·마스킹 검사)가 대신한다. 숫자가 필요하면
-  승인 뒤에 랩에서 직접 돌리고 원자료를 커밋해야 한다.
+- **로컬 실행·측정 없음(하네스 PR 기준).** PG19 인스턴스를 띄우지도,
+  스크립트를 돌리지도 않았다. 검증은 `scripts/check_lab.py`의 정적 검사와
+  GitHub Actions CI(컴파일·파싱·링크·마스킹 검사)가 대신한다. 숫자가 필요하면
+  승인 뒤에 랩에서 직접 돌리고 원자료를 커밋해야 한다. 2026-12-13에 별도
+  PR로 측정했다. 위 "E1 측정 결과"를 참고한다.
 - **16.2 재시작 시간 측정 없음.** 비교표의 16.2 시간 칸은 비어 있다.
   PG19 실행과 함께 16.2 인스턴스에서 같은 절차(재시작 포함 소요 시간)를
   재는 것은 별도 실험이며, 이 PR의 범위가 아니다.
