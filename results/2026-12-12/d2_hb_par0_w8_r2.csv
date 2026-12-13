@@ -1,0 +1,17 @@
+run,hb_id,lag_ms,phase
+par0_w8_r2,110,84.63,warmup
+par0_w8_r2,111,33.34,warmup
+par0_w8_r2,112,94.17,warmup
+par0_w8_r2,113,94.91,warmup
+par0_w8_r2,114,77.63,warmup
+par0_w8_r2,115,94.19,warmup
+par0_w8_r2,116,93.64,warmup
+par0_w8_r2,117,31.25,warmup
+par0_w8_r2,118,66.38,warmup
+par0_w8_r2,119,38.63,warmup
+par0_w8_r2,120,60.16,warmup
+par0_w8_r2,121,90.7,warmup
+par0_w8_r2,122,97.83,warmup
+par0_w8_r2,123,185.11,warmup
+par0_w8_r2,124,395.53,warmup
+par0_w8_r2,125,53608.64,drain
