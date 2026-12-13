@@ -1,0 +1,9 @@
+t_ms,step,detail
+6.7,version,"PostgreSQL 19.0 (Ubuntu 19.0-2.pgdg24.04+1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit"
+9.2,wal_before,"{'setting': 'replica', 'pending_restart': True, 'context': 'postmaster', 'source': 'default'}"
+10.5,alter_system,wal_level='logical' in 1.2 ms
+10.8,reload,pg_reload_conf() in 0.3 ms
+30100.8,wal_after,"{'setting': 'replica', 'pending_restart': True, 'context': 'postmaster', 'source': 'default'}"
+30101.4,restart_check,restart_observed=False (start_time 2026-12-13 02:59:16.222913+00:00 -> 2026-12-13 02:59:16.222913+00:00)
+30101.4,outcome,restart_required
+30104.8,restore,"wal_level back to 'replica' in 1.3 ms; now {'setting': 'replica', 'pending_restart': True, 'context': 'postmaster', 'source': 'default'}"

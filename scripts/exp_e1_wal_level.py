@@ -191,8 +191,13 @@ def run_round(name: str) -> dict:
         ev("outcome", outcome)
 
         # 6. restore the original value, reload, record
+        # ALTER SYSTEM takes no bind parameters, so interpolate a value that
+        # came from pg_settings and was validated against the known enum.
+        if original not in ("minimal", "replica", "logical", "archive"):
+            raise SystemExit(
+                f"refusing to restore unexpected wal_level {original!r}")
         t0 = time.perf_counter()
-        c.execute("ALTER SYSTEM SET wal_level = %s", (original,))
+        c.execute(f"ALTER SYSTEM SET wal_level = '{original}'")
         c.execute("SELECT pg_reload_conf()")
         restore_ms = round((time.perf_counter() - t0) * 1000, 1)
         restored = wal_setting(c)
